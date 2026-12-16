@@ -1,191 +1,377 @@
-import streamlit as st
+import json
 from datetime import datetime
+from io import BytesIO
 
-st.set_page_config(
-    page_title="Examify AI",
-    page_icon="🎓",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
+import streamlit as st
+from openai import OpenAI
+from pypdf import PdfReader
 
-# -------------------- Language --------------------
-if "lang" not in st.session_state:
-    st.session_state.lang = "EN"
+st.set_page_config(page_title="Examify AI", page_icon="🎓", layout="wide")
 
-LANG = st.session_state.lang
-AR = LANG == "AR"
-
-T = {
-    "brand": "Examify AI",
-    "tagline": "حوّل التعلّم إلى اختبار." if AR else "Turn Learning into Testing.",
-    "home": "الرئيسية" if AR else "Home",
-    "upload": "رفع ملف PDF" if AR else "Upload PDF",
-    "text": "إدخال نص" if AR else "Enter Text",
-    "settings": "إعدادات الاختبار" if AR else "Quiz Settings",
-    "results": "النتائج" if AR else "Results",
-    "history": "السجل" if AR else "History",
-    "welcome": "مرحباً بك في Examify AI!" if AR else "Welcome to Examify AI!",
-    "subtitle": "منشئ الاختبارات الذكي المدعوم بالذكاء الاصطناعي" if AR else "Your Smart AI-Powered Quiz Generator",
-    "intro": "ارفع محاضراتك أو أدخل النص، ودع الذكاء الاصطناعي ينشئ اختبارات تفاعلية لك." if AR else "Upload your lectures or enter text, and let AI create interactive quizzes for you.",
-    "create": "إنشاء اختبار جديد" if AR else "Create New Quiz",
-    "total": "إجمالي الاختبارات" if AR else "Total Quizzes",
-    "average": "متوسط الدرجات" if AR else "Average Score",
-    "best": "أفضل نتيجة" if AR else "Best Score",
-    "study": "وقت الدراسة" if AR else "Study Time",
-    "recent": "آخر الأنشطة" if AR else "Recent Activity",
-    "view": "عرض الكل" if AR else "View All",
-    "keep": "واصل التعلّم!" if AR else "Keep Learning!",
-    "success": "المعرفة مفتاح النجاح." if AR else "Knowledge is the key to success.",
-    "language": "اللغة" if AR else "Language",
-    "choose": "اختر القسم من القائمة الجانبية." if AR else "Choose a section from the sidebar.",
+# ---------- Session state ----------
+DEFAULTS = {
+    "language": "English",
+    "page": "Home",
+    "study_text": "",
+    "source_name": "",
+    "questions": [],
+    "answers": {},
+    "submitted": False,
+    "history": [],
+    "question_count": 10,
+    "question_type": "Mixed",
+    "difficulty": "Medium",
+    "question_language": "Same as content",
 }
+for key, value in DEFAULTS.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
 
-# -------------------- Styling --------------------
+AR = st.session_state.language == "العربية"
+
+def t(en, ar):
+    return ar if AR else en
+
+# ---------- Appearance ----------
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
-:root { --navy:#101044; --purple:#6415e8; --blue:#2378f5; --ink:#15183f; }
-html, body, [class*="css"] { font-family: 'Inter','Cairo',sans-serif; }
-.stApp { background: linear-gradient(135deg,#f7f8ff 0%,#eef1ff 55%,#f8f4ff 100%); color:var(--ink); }
-section[data-testid="stSidebar"] { background:linear-gradient(180deg,#101044 0%,#17175b 100%); }
-section[data-testid="stSidebar"] * { color:#fff !important; }
-.brand-box { padding: 8px 4px 24px 4px; text-align:center; }
-.brand-icon { font-size:54px; line-height:1.2; }
-.brand-name { font-size:28px; font-weight:800; letter-spacing:-1px; color:white; }
-.brand-name span { color:#a56bff; }
-.brand-tag { color:#d9d8ff; font-size:13px; font-style:italic; margin-top:4px; }
-.hero { background:linear-gradient(110deg,#ffffff 0%,#f2efff 55%,#dfeeff 100%); border:1px solid #e6e2ff; border-radius:26px; padding:32px 34px; box-shadow:0 12px 34px rgba(60,48,150,.09); }
-.hero h1 { font-size: clamp(28px,3.2vw,44px); color:#15143f; margin:0 0 8px 0; font-weight:800; }
-.hero h1 span { color:#6515e8; }
-.hero h3 { font-size:20px; margin:0 0 12px 0; color:#28245f; }
-.hero p { color:#55577f; font-size:16px; margin-bottom:18px; }
-.stat { border-radius:22px; padding:20px; min-height:126px; box-shadow:0 8px 22px rgba(40,50,120,.06); border:1px solid rgba(255,255,255,.8); }
-.stat .label { color:#34365d; font-size:14px; font-weight:600; }
-.stat .value { color:#11143c; font-size:32px; font-weight:800; margin-top:5px; }
-.stat .emoji { font-size:26px; }
-.activity { background:#fff; border:1px solid #e8e4ff; border-radius:22px; padding:20px 22px; box-shadow:0 8px 24px rgba(40,50,120,.06); }
-.activity-row { display:flex; justify-content:space-between; gap:12px; padding:13px 0; border-bottom:1px solid #eeeefe; }
-.activity-row:last-child { border-bottom:0; }
-.pill { background:#dcfce9; color:#087a42; border-radius:20px; padding:5px 12px; font-weight:700; white-space:nowrap; }
-.trophy { background:linear-gradient(135deg,#17105a,#6814d9); border-radius:22px; padding:26px; color:white; text-align:center; min-height:245px; display:flex; flex-direction:column; justify-content:center; }
-.trophy .cup { font-size:62px; }
-.trophy h2 { color:#ffd43b; margin:4px 0; }
-.small-muted { color:#77799c; font-size:13px; }
-div.stButton > button { border:0; border-radius:16px; background:linear-gradient(90deg,#6415e8,#3d43ed); color:white; font-weight:700; padding:0.65rem 1.2rem; }
-div.stButton > button:hover { color:white; border:0; filter:brightness(1.08); }
-h2, h3 { color:#171743; }
-div[data-testid="stMetric"] { background:white; padding:14px; border-radius:16px; border:1px solid #eceaff; }
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap');
+html, body, [class*="css"] {font-family:Inter,Cairo,sans-serif}
+.stApp {background:linear-gradient(135deg,#f7f8ff,#eef1ff 60%,#f8f4ff)}
+section[data-testid="stSidebar"] {background:linear-gradient(180deg,#101044,#17175b)}
+section[data-testid="stSidebar"] * {color:white!important}
+.hero {background:linear-gradient(110deg,#fff,#f2efff 60%,#dfeeff);border:1px solid #e6e2ff;border-radius:24px;padding:28px;margin-bottom:20px}
+.hero h1 {color:#171443;font-weight:800}
+.hero span {color:#6515e8}
+div.stButton>button {border:0;border-radius:13px;background:linear-gradient(90deg,#6415e8,#3d43ed);color:white;font-weight:700}
+div.stButton>button:hover {color:white;filter:brightness(1.08)}
 </style>
 """, unsafe_allow_html=True)
 
-# -------------------- Sidebar --------------------
+# ---------- Navigation ----------
+PAGES = ["Home", "Create Quiz", "Quiz Settings", "Take Quiz", "Results", "History"]
+AR_PAGES = ["الرئيسية", "إنشاء اختبار", "إعدادات الاختبار", "حل الاختبار", "النتائج", "السجل"]
 with st.sidebar:
-    st.markdown("""
-    <div class="brand-box">
-      <div class="brand-icon">📘✨</div>
-      <div class="brand-name">Examify <span>AI</span></div>
-      <div class="brand-tag">Turn Learning into Testing.</div>
-    </div>
-    """, unsafe_allow_html=True)
-    pages = [T["home"], T["upload"], T["text"], T["settings"], T["results"], T["history"]]
-    if "page" not in st.session_state:
-        st.session_state.page = T["home"]
-    selected = st.radio("Navigation", pages, index=pages.index(st.session_state.page) if st.session_state.page in pages else 0, label_visibility="collapsed")
-    st.session_state.page = selected
-    st.markdown("---")
-    st.markdown(f"**{T['language']}**")
-    lang_choice = st.radio("Language", ["English", "العربية"], index=0 if LANG == "EN" else 1, horizontal=True, label_visibility="collapsed")
-    new_lang = "EN" if lang_choice == "English" else "AR"
-    if new_lang != LANG:
-        st.session_state.lang = new_lang
-        st.session_state.page = "Home" if new_lang == "EN" else "الرئيسية"
+    st.markdown(
+        "<div style='text-align:center;padding:18px 0'>"
+        "<div style='font-size:48px'>📘✨</div>"
+        "<div style='font-size:27px;font-weight:800'>Examify "
+        "<span style='color:#b18aff'>AI</span></div>"
+        "<i>Turn Learning into Testing.</i></div>",
+        unsafe_allow_html=True,
+    )
+    current_pages = AR_PAGES if AR else PAGES
+    current_page = AR_PAGES[PAGES.index(st.session_state.page)] if AR else st.session_state.page
+    chosen = st.radio(t("Navigation", "التنقل"), current_pages,
+                      index=current_pages.index(current_page))
+    st.session_state.page = PAGES[(AR_PAGES if AR else PAGES).index(chosen)]
+    st.divider()
+    language = st.radio("Language / اللغة", ["English", "العربية"],
+                        index=0 if not AR else 1, horizontal=True)
+    if language != st.session_state.language:
+        st.session_state.language = language
         st.rerun()
     st.caption("Examify AI • Student Workspace")
 
-# -------------------- Dashboard --------------------
-if st.session_state.page == T["home"]:
-    st.markdown(f"""
-    <div class="hero">
-      <h1>{T['welcome'].replace('Examify AI', '<span>Examify AI</span>')}</h1>
-      <h3>{T['subtitle']} 🚀</h3>
-      <p>{T['intro']}</p>
-    </div>
-    """, unsafe_allow_html=True)
-    st.write("")
-    if st.button("✨  " + T["create"] + "  →", use_container_width=False):
-        st.session_state.page = T["upload"]
-        st.rerun()
-    st.write("")
-    cols = st.columns(4)
-    cards = [
-        ("📝", "12", T["total"], "linear-gradient(135deg,#d8efff,#b9d8ff)"),
-        ("✓", "85%", T["average"], "linear-gradient(135deg,#eee1ff,#d8c5ff)"),
-        ("🏆", "98%", T["best"], "linear-gradient(135deg,#d7ffec,#b8f0dc)"),
-        ("◷", "2h 30m", T["study"], "linear-gradient(135deg,#fff0cf,#ffe0b3)"),
-    ]
-    for col, (emoji, value, label, bg) in zip(cols, cards):
-        with col:
-            st.markdown(f'<div class="stat" style="background:{bg}"><div class="emoji">{emoji}</div><div class="value">{value}</div><div class="label">{label}</div></div>', unsafe_allow_html=True)
-    st.write("")
-    left, right = st.columns([1.45, 1])
-    with left:
-        st.markdown(f'<div class="activity"><h3>◷ &nbsp;{T["recent"]}</h3>', unsafe_allow_html=True)
-        samples = [
-            ("Computer Networks Quiz", "PDF • 10 Questions", "95%", "2h ago"),
-            ("Programming Basics Quiz", "Text • 8 Questions", "75%", "1d ago"),
-            ("Data Structures Quiz", "PDF • 12 Questions", "88%", "2d ago"),
-        ]
-        for title, detail, score, when in samples:
-            st.markdown(f'<div class="activity-row"><div><b>{title}</b><br><span class="small-muted">{detail}</span></div><span class="pill">{score}</span><span class="small-muted">{when}</span></div>', unsafe_allow_html=True)
-        st.markdown("</div>", unsafe_allow_html=True)
-    with right:
-        st.markdown(f'<div class="trophy"><div class="cup">🏆</div><h2>{T["keep"]}</h2><div>{T["success"]}</div></div>', unsafe_allow_html=True)
+def get_client():
+    try:
+        api_key = st.secrets.get("OPENAI_API_KEY", "")
+    except Exception:
+        api_key = ""
+    if not api_key:
+        st.error(t(
+            "API key missing. Add OPENAI_API_KEY in Streamlit app Settings → Secrets.",
+            "مفتاح API غير موجود. أضف OPENAI_API_KEY في إعدادات التطبيق على Streamlit ← Secrets."
+        ))
+        return None
+    return OpenAI(api_key=api_key)
 
-# -------------------- Other pages: functional UI placeholders --------------------
-elif st.session_state.page == T["upload"]:
-    st.title("📄 " + T["upload"])
-    st.write("Upload a lecture PDF to prepare it for quiz generation." if not AR else "ارفع ملف المحاضرة بصيغة PDF لتجهيزه لإنشاء الاختبار.")
-    uploaded = st.file_uploader("Choose a PDF file" if not AR else "اختر ملف PDF", type=["pdf"])
-    if uploaded:
-        st.success(f"File selected: {uploaded.name}" if not AR else f"تم اختيار الملف: {uploaded.name}")
-        st.info("PDF text extraction and AI question generation will be connected in the next development step." if not AR else "سنربط استخراج النصوص وتوليد الأسئلة بالذكاء الاصطناعي في الخطوة البرمجية التالية.")
+def extract_pdf(uploaded_file):
+    reader = PdfReader(BytesIO(uploaded_file.getvalue()))
+    text = "\n".join((page.extract_text() or "") for page in reader.pages).strip()
+    if not text:
+        raise ValueError(t(
+            "No selectable text was found. This may be a scanned PDF; OCR is not included yet.",
+            "لم يتم العثور على نص قابل للاستخراج. قد يكون PDF ممسوحاً ضوئياً؛ ميزة OCR غير مضافة بعد."
+        ))
+    if len(text) > 24000:
+        text = text[:24000]
+    return text
 
-elif st.session_state.page == T["text"]:
-    st.title("✍️ " + T["text"])
-    st.write("Paste your lecture notes below." if not AR else "الصق نص المحاضرة في المساحة أدناه.")
-    st.text_area("Lecture content" if not AR else "محتوى المحاضرة", height=260, placeholder="Paste or type your study material here..." if not AR else "اكتب أو الصق محتوى المحاضرة هنا...")
-    st.info("The AI generation engine will be connected in the next development step." if not AR else "سيتم ربط محرك توليد الأسئلة في الخطوة البرمجية التالية.")
+def generate_questions(material, count, kind, difficulty, language):
+    client = get_client()
+    if client is None:
+        return None
 
-elif st.session_state.page == T["settings"]:
-    st.title("⚙️ " + T["settings"])
-    c1, c2 = st.columns(2)
-    with c1:
-        st.number_input("Number of questions" if not AR else "عدد الأسئلة", min_value=1, max_value=50, value=10)
-        st.selectbox("Question type" if not AR else "نوع الأسئلة", ["Multiple Choice", "True / False", "Mixed"] if not AR else ["اختيار من متعدد", "صح / خطأ", "مختلط"])
-    with c2:
-        st.selectbox("Difficulty" if not AR else "مستوى الصعوبة", ["Easy", "Medium", "Hard"] if not AR else ["سهل", "متوسط", "صعب"])
-        st.selectbox("Language" if not AR else "لغة الأسئلة", ["English", "Arabic", "Same as content"] if not AR else ["الإنجليزية", "العربية", "حسب المحتوى"])
-    st.info("Settings are ready for the quiz-generation workflow." if not AR else "الإعدادات جاهزة للربط بعملية إنشاء الاختبار.")
+    schema = {
+        "type": "object",
+        "properties": {
+            "questions": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "question": {"type": "string"},
+                        "type": {"type": "string", "enum": ["mcq", "tf"]},
+                        "options": {"type": "array", "items": {"type": "string"}},
+                        "answer": {"type": "string"},
+                        "explanation": {"type": "string"}
+                    },
+                    "required": ["question", "type", "options", "answer", "explanation"],
+                    "additionalProperties": False
+                }
+            }
+        },
+        "required": ["questions"],
+        "additionalProperties": False
+    }
 
-elif st.session_state.page == T["results"]:
-    st.title("📊 " + T["results"])
-    st.info("Your quiz analysis will appear here after you complete and submit a quiz." if not AR else "سيظهر تحليل أدائك هنا بعد إكمال الاختبار وتسليمه.")
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Average score" if not AR else "متوسط الدرجات", "85%")
-    c2.metric("Quizzes completed" if not AR else "اختبارات مكتملة", "12")
-    c3.metric("Topics to review" if not AR else "موضوعات للمراجعة", "3")
+    prompt = f"""
+Create exactly {count} useful study quiz questions based only on the source material.
+Question format: {kind}. Difficulty: {difficulty}. Language: {language}.
+For each MCQ, provide exactly four options. The answer must exactly match one option.
+For true/false, provide exactly two options, True and False (or صح and خطأ if Arabic).
+The answer must exactly match one option. Include a short explanation.
+Avoid duplicates. Do not invent facts outside the source material.
+Return the result in the required JSON structure.
 
-elif st.session_state.page == T["history"]:
-    st.title("📜 " + T["history"])
-    st.write("Your previous quizzes will be listed here." if not AR else "ستظهر اختباراتك السابقة هنا.")
-    st.dataframe(
-        [
-            {"Quiz": "Computer Networks", "Score": "95%", "Date": "2026-12-14"},
-            {"Quiz": "Programming Basics", "Score": "75%", "Date": "2026-12-13"},
-            {"Quiz": "Data Structures", "Score": "88%", "Date": "2026-12-12"},
-        ],
-        use_container_width=True,
-        hide_index=True,
+SOURCE MATERIAL:
+{material}
+"""
+    try:
+        response = client.responses.create(
+            model="gpt-6.2-sol",
+            input=prompt,
+            text={
+                "format": {
+                    "type": "json_schema",
+                    "name": "examify_quiz",
+                    "strict": True,
+                    "schema": schema
+                }
+            },
+            max_output_tokens=6000,
+        )
+        if not response.output_text:
+            st.error(t("The AI returned an empty response.", "لم يُرجع الذكاء الاصطناعي أي محتوى."))
+            return None
+        result = json.loads(response.output_text)
+        valid = []
+        for item in result.get("questions", []):
+            if item.get("type") not in ("mcq", "tf"):
+                continue
+            options = item.get("options", [])
+            if item.get("answer") not in options:
+                continue
+            if item["type"] == "mcq" and len(options) != 4:
+                continue
+            if item["type"] == "tf" and len(options) != 2:
+                continue
+            valid.append(item)
+        if not valid:
+            st.error(t("No valid questions were generated. Try again.", "لم يتم إنشاء أسئلة صالحة. حاول مجدداً."))
+            return None
+        return valid
+    except Exception as exc:
+        st.error(t(f"AI generation failed: {exc}", f"فشل إنشاء الأسئلة: {exc}"))
+        return None
+
+def calculate_score():
+    correct = sum(
+        1 for i, question in enumerate(st.session_state.questions)
+        if st.session_state.answers.get(str(i)) == question["answer"]
     )
+    total = len(st.session_state.questions)
+    percent = round(correct * 100 / total) if total else 0
+    st.session_state.submitted = True
+    st.session_state.history.insert(0, {
+        "Date": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "Source": st.session_state.source_name or "Study material",
+        "Correct": correct,
+        "Total": total,
+        "Score": f"{percent}%"
+    })
 
-st.markdown("<br><div style='text-align:center;color:#9293b0;font-size:12px'>Examify AI • Turn Learning into Testing.</div>", unsafe_allow_html=True)
+# ---------- Home ----------
+page = st.session_state.page
+if page == "Home":
+    st.markdown(
+        f"<div class='hero'><h1>{t('Welcome to','مرحباً بك في')} "
+        "<span>Examify AI</span> 🎓</h1>"
+        f"<h3>{t('Your Smart AI-Powered Quiz Generator','منشئ الاختبارات الذكي بالذكاء الاصطناعي')}</h3>"
+        f"<p>{t('Upload a PDF or paste your notes, generate a quiz, answer questions, and review your score.', 'ارفع ملف PDF أو الصق ملاحظاتك، وأنشئ اختباراً تفاعلياً ثم راجع نتيجتك.')}</p></div>",
+        unsafe_allow_html=True,
+    )
+    a, b, c = st.columns(3)
+    a.metric(t("Completed quizzes", "الاختبارات المكتملة"), len(st.session_state.history))
+    scores = [int(x["Score"].replace("%", "")) for x in st.session_state.history]
+    b.metric(t("Average score", "متوسط الدرجات"), f"{round(sum(scores)/len(scores))}%" if scores else "—")
+    c.metric(t("Best score", "أفضل نتيجة"), f"{max(scores)}%" if scores else "—")
+    if st.button(t("✨ Create a new quiz →", "✨ إنشاء اختبار جديد ←")):
+        st.session_state.page = "Create Quiz"
+        st.rerun()
+    st.subheader(t("How it works", "كيف يعمل التطبيق"))
+    st.write(t(
+        "1. Upload a PDF or enter text.  2. Choose quiz settings.  3. Generate and answer.  4. Review your score and explanations.",
+        "١. ارفع PDF أو أدخل نصاً. ٢. اختر الإعدادات. ٣. أنشئ الاختبار وأجب. ٤. راجع النتيجة والتفسيرات."
+    ))
+
+# ---------- Create quiz ----------
+elif page == "Create Quiz":
+    st.title(t("📚 Create your quiz", "📚 أنشئ اختبارك"))
+    pdf_tab, text_tab = st.tabs([t("Upload PDF", "رفع PDF"), t("Enter Text", "إدخال نص")])
+
+    with pdf_tab:
+        uploaded = st.file_uploader(t("Choose a PDF file", "اختر ملف PDF"), type=["pdf"])
+        if uploaded and st.button(t("Extract PDF text", "استخراج النص من PDF")):
+            try:
+                st.session_state.study_text = extract_pdf(uploaded)
+                st.session_state.source_name = uploaded.name
+                st.success(t("PDF text extracted successfully.", "تم استخراج نص PDF بنجاح."))
+            except Exception as exc:
+                st.error(str(exc))
+
+    with text_tab:
+        typed_text = st.text_area(
+            t("Paste your study material", "الصق المادة الدراسية هنا"),
+            height=220,
+            placeholder=t("Paste lecture notes here...", "الصق ملاحظات المحاضرة هنا...")
+        )
+        if st.button(t("Use this text", "استخدام هذا النص")):
+            if len(typed_text.strip()) < 80:
+                st.warning(t("Please enter at least 80 characters.", "أدخل 80 حرفاً على الأقل."))
+            else:
+                st.session_state.study_text = typed_text.strip()[:24000]
+                st.session_state.source_name = t("Pasted text", "نص مُدخل")
+                st.success(t("Study material is ready.", "المادة الدراسية جاهزة."))
+
+    if st.session_state.study_text:
+        st.info(t(
+            f"Ready source: {st.session_state.source_name} • {len(st.session_state.study_text):,} characters",
+            f"المصدر جاهز: {st.session_state.source_name} • {len(st.session_state.study_text):,} حرف"
+        ))
+        with st.expander(t("Preview study material", "معاينة المادة الدراسية")):
+            st.text(st.session_state.study_text[:2500])
+        if st.button(t("Generate quiz with AI 🚀", "أنشئ الاختبار بالذكاء الاصطناعي 🚀"), type="primary"):
+            with st.spinner(t("Generating questions...", "جارٍ إنشاء الأسئلة...")):
+                new_questions = generate_questions(
+                    st.session_state.study_text,
+                    st.session_state.question_count,
+                    st.session_state.question_type,
+                    st.session_state.difficulty,
+                    st.session_state.question_language
+                )
+            if new_questions:
+                st.session_state.questions = new_questions
+                st.session_state.answers = {}
+                st.session_state.submitted = False
+                st.session_state.page = "Take Quiz"
+                st.rerun()
+
+# ---------- Settings ----------
+elif page == "Quiz Settings":
+    st.title(t("⚙️ Quiz Settings", "⚙️ إعدادات الاختبار"))
+    st.session_state.question_count = st.number_input(
+        t("Number of questions", "عدد الأسئلة"), min_value=1, max_value=20,
+        value=int(st.session_state.question_count)
+    )
+    st.session_state.question_type = st.selectbox(
+        t("Question type", "نوع الأسئلة"),
+        ["Mixed", "Multiple Choice", "True / False"],
+        index=["Mixed", "Multiple Choice", "True / False"].index(st.session_state.question_type)
+    )
+    st.session_state.difficulty = st.selectbox(
+        t("Difficulty", "مستوى الصعوبة"),
+        ["Easy", "Medium", "Hard"],
+        index=["Easy", "Medium", "Hard"].index(st.session_state.difficulty)
+    )
+    st.session_state.question_language = st.selectbox(
+        t("Question language", "لغة الأسئلة"),
+        ["Same as content", "English", "Arabic"],
+        index=["Same as content", "English", "Arabic"].index(st.session_state.question_language)
+    )
+    st.success(t("Settings are saved for your next quiz.", "تم حفظ الإعدادات للاختبار القادم."))
+
+# ---------- Take quiz ----------
+elif page == "Take Quiz":
+    st.title(t("📝 Take your quiz", "📝 حل الاختبار"))
+    if not st.session_state.questions:
+        st.info(t("There is no active quiz. Create one first.", "لا يوجد اختبار حالي. أنشئ اختباراً أولاً."))
+        if st.button(t("Create a quiz", "إنشاء اختبار")):
+            st.session_state.page = "Create Quiz"
+            st.rerun()
+    elif not st.session_state.submitted:
+        with st.form("examify_answers"):
+            chosen_answers = {}
+            for i, question in enumerate(st.session_state.questions):
+                st.markdown(f"**{i + 1}. {question['question']}**")
+                chosen_answers[str(i)] = st.radio(
+                    t("Choose one answer", "اختر إجابة واحدة"),
+                    question["options"],
+                    index=None,
+                    key=f"examify_answer_{i}",
+                    label_visibility="collapsed"
+                )
+                st.divider()
+            submit = st.form_submit_button(t("Submit answers", "تسليم الإجابات"), type="primary")
+        if submit:
+            missing = [k for k, v in chosen_answers.items() if v is None]
+            if missing:
+                st.warning(t(f"Please answer all questions. Unanswered: {len(missing)}",
+                             f"أجب عن جميع الأسئلة. الأسئلة غير المجابة: {len(missing)}"))
+            else:
+                st.session_state.answers = chosen_answers
+                calculate_score()
+                st.rerun()
+    else:
+        correct = sum(
+            1 for i, question in enumerate(st.session_state.questions)
+            if st.session_state.answers.get(str(i)) == question["answer"]
+        )
+        total = len(st.session_state.questions)
+        score = round(correct * 100 / total)
+        st.success(t(f"Your score: {correct}/{total} ({score}%)",
+                     f"نتيجتك: {correct}/{total} ({score}%)"))
+        st.progress(score / 100)
+        for i, question in enumerate(st.session_state.questions):
+            user_answer = st.session_state.answers.get(str(i))
+            is_correct = user_answer == question["answer"]
+            st.markdown(f"**{i + 1}. {question['question']}**")
+            st.write(("✅ " if is_correct else "❌ ") + t("Your answer: ", "إجابتك: ") + str(user_answer))
+            if not is_correct:
+                st.write(t("Correct answer: ", "الإجابة الصحيحة: ") + question["answer"])
+            st.caption(t("Explanation: ", "التفسير: ") + question["explanation"])
+            st.divider()
+        if st.button(t("Create another quiz", "إنشاء اختبار آخر")):
+            st.session_state.questions = []
+            st.session_state.answers = {}
+            st.session_state.submitted = False
+            st.session_state.page = "Create Quiz"
+            st.rerun()
+
+# ---------- Results ----------
+elif page == "Results":
+    st.title(t("📊 Results", "📊 النتائج"))
+    if st.session_state.history:
+        latest = st.session_state.history[0]
+        x, y, z = st.columns(3)
+        x.metric(t("Latest score", "آخر نتيجة"), latest["Score"])
+        y.metric(t("Correct answers", "الإجابات الصحيحة"), f'{latest["Correct"]}/{latest["Total"]}')
+        z.metric(t("Quizzes completed", "الاختبارات المكتملة"), len(st.session_state.history))
+        st.write(t("Source: ", "المصدر: ") + latest["Source"])
+    else:
+        st.info(t("Complete a quiz to see your results.", "أكمل اختباراً لعرض نتائجك."))
+
+# ---------- History ----------
+elif page == "History":
+    st.title(t("📜 Quiz history", "📜 سجل الاختبارات"))
+    if st.session_state.history:
+        st.dataframe(st.session_state.history, use_container_width=True, hide_index=True)
+    else:
+        st.info(t("No completed quizzes in this session yet.", "لا توجد اختبارات مكتملة في هذه الجلسة بعد."))
+
+st.markdown(
+    "<br><div style='text-align:center;color:#9293b0;font-size:12px'>"
+    "Examify AI • Turn Learning into Testing.</div>",
+    unsafe_allow_html=True
+)
