@@ -217,7 +217,7 @@ with st.sidebar:
                         ))
                 except Exception as e:
                     st.error(str(e))
-                        else:
+        else:
         st.success(t("You are logged in!", "تم تسجيل دخولك!"))
 
         if st.button(t("Logout", "تسجيل الخروج")):
