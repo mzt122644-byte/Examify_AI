@@ -41,6 +41,21 @@ for key, value in DEFAULTS.items():
     if key not in st.session_state:
         st.session_state[key] = value
 
+if (
+    st.session_state.get("access_token")
+    and st.session_state.get("refresh_token")
+):
+    try:
+        session_result = supabase.auth.set_session(
+            st.session_state.access_token,
+            st.session_state.refresh_token
+        )
+        st.session_state.user = session_result.user
+
+    except Exception:
+        st.session_state.user = None
+        st.session_state.access_token = None
+        st.session_state.refresh_token = None
 AR = st.session_state.language == "العربية"
 
 
