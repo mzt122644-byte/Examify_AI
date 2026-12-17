@@ -784,7 +784,7 @@ elif page == "Quiz Settings":
     st.session_state.question_count = st.number_input(
         t("Number of questions", "عدد الأسئلة"),
         min_value=1,
-        max_value=20,
+        max_value=30,
         value=int(st.session_state.question_count),
     )
 
