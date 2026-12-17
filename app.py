@@ -221,33 +221,7 @@ with st.sidebar:
                 except Exception as e:
                     st.error(str(e))
 
-        with signup_tab:
-            new_email = st.text_input(
-                t("Email", "البريد الإلكتروني"),
-                key="signup_email"
-            )
-            new_password = st.text_input(
-                t("Password", "كلمة المرور"),
-                type="password",
-                key="signup_password"
-            )
 
-            if st.button(t("Create Account", "إنشاء حساب")):
-                try:
-                    result = supabase.auth.sign_in_with_password({
-                        "email": email,
-                        "password": password
-                    })
-
-                    st.session_state.user = result.user
-                    st.session_state.access_token = result.session.access_token
-                    st.session_state.refresh_token = result.session.refresh_token
-
-                    st.success(t("Login successful!", "تم تسجيل الدخول!"))
-                    st.rerun()
-
-                except Exception as e:
-                    st.error(str(e))
     else:
         st.success(t("You are logged in!", "تم تسجيل دخولك!"))
 
