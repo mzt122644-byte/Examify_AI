@@ -181,10 +181,13 @@ with st.sidebar:
             if st.button(t("Login", "دخول")):
                 try:
                     result = supabase.auth.sign_in_with_password({
-                        "email": email,
-                        "password": password
-                    })
-                    st.session_state.user = result.user
+    "email": email,
+    "password": password
+})
+
+st.session_state.user = result.user
+st.session_state.access_token = result.session.access_token
+st.session_state.refresh_token = result.session.refresh_token
                     st.success(t("Login successful!", "تم تسجيل الدخول!"))
                     st.rerun()
                 except Exception as e:
