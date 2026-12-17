@@ -243,6 +243,9 @@ with st.sidebar:
         if st.button(t("Logout", "تسجيل الخروج")):
             supabase.auth.sign_out()
             st.session_state.user = None
+            st.session_state.access_token = None
+            st.session_state.refresh_token = None
+            st.session_state.profile_loaded_for = None
             st.rerun()
 
     current_pages = AR_PAGES if AR else PAGES
