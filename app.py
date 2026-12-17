@@ -15,6 +15,9 @@ supabase = create_client(
 
 st.set_page_config(page_title="Examify AI", page_icon="🎓", layout="wide")
 
+# ---------- Supabase Authentication ----------
+if "user" not in st.session_state:
+    st.session_state.user = None
 # ---------- Session state ----------
 DEFAULTS = {
         "profile_name": "",
