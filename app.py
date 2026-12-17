@@ -1015,7 +1015,7 @@ elif page == "History":
 
 
 elif page == "Profile":
-        try:
+    try:
         result = supabase.table("profiles").select("*").eq(
             "id", str(st.session_state.user.id)
         ).execute()
