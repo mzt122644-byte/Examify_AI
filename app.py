@@ -1034,6 +1034,25 @@ elif page == "Profile":
         t("Average Score", "متوسط الدرجات"),
         f"{average}%"
     )
+
+    st.divider()
+
+    if st.button(t("Save Profile", "حفظ الملف الشخصي"), type="primary"):
+        try:
+            supabase.table("profiles").upsert({
+                "id": str(st.session_state.user.id),
+                "name": st.session_state.profile_name,
+                "email": st.session_state.profile_email,
+                "bio": st.session_state.profile_bio,
+            }).execute()
+
+            st.success(t(
+                "Profile saved successfully! ✅",
+                "تم حفظ الملف الشخصي بنجاح! ✅"
+            ))
+
+        except Exception as e:
+            st.error(str(e))
 # ---------- Footer ----------
 st.markdown(
     """
