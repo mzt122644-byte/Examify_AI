@@ -217,6 +217,13 @@ with st.sidebar:
                         ))
                 except Exception as e:
                     st.error(str(e))
+                        else:
+        st.success(t("You are logged in!", "تم تسجيل دخولك!"))
+
+        if st.button(t("Logout", "تسجيل الخروج")):
+            supabase.auth.sign_out()
+            st.session_state.user = None
+            st.rerun()
     current_pages = AR_PAGES if AR else PAGES
     current_page = (
         AR_PAGES[PAGES.index(st.session_state.page)]
