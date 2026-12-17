@@ -1015,18 +1015,23 @@ elif page == "History":
 
 
 elif page == "Profile":
-    try:
-        result = supabase.table("profiles").select("*").eq(
-            "id", str(st.session_state.user.id)
-        ).execute()
+    user_id = str(st.session_state.user.id)
 
-        if result.data:
-            st.session_state.profile_name = result.data[0]["name"] or ""
-            st.session_state.profile_email = result.data[0]["email"] or ""
-            st.session_state.profile_bio = result.data[0]["bio"] or ""
+    if st.session_state.get("profile_loaded_for") != user_id:
+        try:
+            result = supabase.table("profiles").select("*").eq(
+                "id", user_id
+            ).execute()
 
-    except Exception as e:
-        st.error(str(e))
+            if result.data:
+                st.session_state.profile_name = result.data[0]["name"] or ""
+                st.session_state.profile_email = result.data[0]["email"] or ""
+                st.session_state.profile_bio = result.data[0]["bio"] or ""
+
+            st.session_state.profile_loaded_for = user_id
+
+        except Exception as e:
+            st.error(str(e))
     st.title(t("👤 User Profile", "👤 الملف الشخصي"))
     st.write(t("Manage your personal information.", "إدارة معلوماتك الشخصية."))
 
