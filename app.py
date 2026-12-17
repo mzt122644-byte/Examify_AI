@@ -11,6 +11,9 @@ st.set_page_config(page_title="Examify AI", page_icon="🎓", layout="wide")
 
 # ---------- Session state ----------
 DEFAULTS = {
+        "profile_name": "",
+    "profile_email": "",
+    "profile_bio": "",
     "language": "English",
     "page": "Home",
     "study_text": "",
@@ -123,6 +126,7 @@ PAGES = [
     "Quiz Settings",
     "Take Quiz",
     "Results",
+    "Profile",
     "History",
 ]
 
@@ -132,6 +136,7 @@ AR_PAGES = [
     "إعدادات الاختبار",
     "حل الاختبار",
     "النتائج",
+    "الملف الشخصي",
     "السجل",
 ]
 
@@ -918,6 +923,45 @@ elif page == "History":
         ))
 
 
+elif page == "Profile":
+    st.title(t("👤 User Profile", "👤 الملف الشخصي"))
+    st.write(t("Manage your personal information.", "إدارة معلوماتك الشخصية."))
+
+    st.text_input(
+        t("Full Name", "الاسم الكامل"),
+        key="profile_name"
+    )
+
+    st.text_input(
+        t("Email Address", "البريد الإلكتروني"),
+        key="profile_email"
+    )
+
+    st.text_area(
+        t("About Me", "نبذة عني"),
+        key="profile_bio"
+    )
+
+    st.subheader(t("📊 My Statistics", "📊 إحصائياتي"))
+
+    scores = [
+        int(x["Score"].replace("%", ""))
+        for x in st.session_state.history
+    ]
+
+    average = round(sum(scores) / len(scores)) if scores else 0
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        t("Completed Quizzes", "الاختبارات المكتملة"),
+        len(scores)
+    )
+
+    col2.metric(
+        t("Average Score", "متوسط الدرجات"),
+        f"{average}%"
+    )
 # ---------- Footer ----------
 st.markdown(
     """
