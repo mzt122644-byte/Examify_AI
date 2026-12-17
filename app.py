@@ -3,14 +3,15 @@ from datetime import datetime
 from io import BytesIO
 
 import streamlit as st
-supabase = create_client(
-    st.secrets["SUPABASE_URL"],
-    st.secrets["SUPABASE_KEY"]
-)
+
 from google import genai
 from google.genai import types
 from pypdf import PdfReader
 from supabase import create_client
+supabase = create_client(
+    st.secrets["SUPABASE_URL"],
+    st.secrets["SUPABASE_KEY"]
+)
 
 st.set_page_config(page_title="Examify AI", page_icon="🎓", layout="wide")
 
