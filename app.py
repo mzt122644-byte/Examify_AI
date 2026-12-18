@@ -65,6 +65,7 @@ def t(en, ar):
 
 # ---------- Appearance ----------
 st.markdown("""
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap');
 
@@ -72,75 +73,67 @@ html, body, [class*="css"] {
     font-family: Inter, Cairo, sans-serif;
 }
 
-.stApp {
-    background: linear-gradient(135deg,#f7f8ff,#eef1ff 60%,#f8f4ff);
+/* Light Mode */
+[data-testid="stAppViewContainer"] {
+    background: linear-gradient(135deg,#F7F8FF,#EEF1FF,#F8F4FF);
 }
 
+.hero, .card {
+    background: white;
+    border: 1px solid #E5E7F5;
+    border-radius: 20px;
+    padding: 22px;
+}
+
+.hero h1, .card h3, .section-title {
+    color: #202044;
+}
+
+.card p {
+    color: #6B7280;
+}
+
+/* Sidebar */
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg,#101044,#17175b);
+    background: linear-gradient(180deg,#101044,#17175B);
 }
 
 section[data-testid="stSidebar"] * {
     color: white !important;
 }
 
-.hero {
-    background: linear-gradient(110deg,#fff,#f2efff 60%,#dfeeff);
-    border: 1px solid #e6e2ff;
-    border-radius: 24px;
-    padding: 30px;
-    margin-bottom: 22px;
-}
-
-.hero h1 {
-    color: #171443;
-    font-weight: 800;
-}
-
-.hero span {
-    color: #6515e8;
-}
-
-.card {
-    background: white;
-    border: 1px solid #e9e7ff;
-    border-radius: 18px;
-    padding: 22px;
-    min-height: 155px;
-    margin-bottom: 12px;
-}
-
-.card h3 {
-    color: #24205c;
-    margin-bottom: 8px;
-}
-
-.card p {
-    color: #77758e;
-    font-size: 14px;
-}
-
+/* Buttons */
 div.stButton > button {
     border: 0;
     border-radius: 13px;
-    background: linear-gradient(90deg,#6415e8,#3d43ed);
+    background: linear-gradient(90deg,#6D5DFB,#5145CD);
     color: white;
     font-weight: 700;
     min-height: 42px;
 }
 
-div.stButton > button:hover {
-    color: white;
-    filter: brightness(1.08);
+/* Dark Mode */
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) {
+    background: #0B1020;
 }
 
-.section-title {
-    color: #211b5a;
-    font-weight: 800;
-    margin-top: 24px;
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .hero,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .card {
+    background: #151C32;
+    border-color: #293653;
 }
-</style>
-""", unsafe_allow_html=True)
+
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .hero h1,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .card h3,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .section-title {
+    color: #E8EAF6;
+}
+
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .card p {
+    color: #B8C0D9;
+}
+
+</style>""", unsafe_allow_html=True)
 
 
 # ---------- Navigation ----------
