@@ -73,96 +73,91 @@ html, body, [class*="css"] {
     font-family: Inter, Cairo, sans-serif;
 }
 
-/* Light Mode */
+/* Main application */
+.stApp,
 [data-testid="stAppViewContainer"] {
-    background: linear-gradient(135deg,#F7F8FF,#EEF1FF,#F8F4FF);
+    background: var(--background-color);
+    color: var(--text-color);
 }
 
+/* Main text */
+.stApp p,
+.stApp label,
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4,
+.stApp li,
+.stApp span {
+    color: var(--text-color);
+}
+
+/* Cards */
 .hero, .card {
-    background: white;
-    border: 1px solid #E5E7F5;
+    background: var(--secondary-background-color);
+    color: var(--text-color);
+    border: 1px solid var(--primary-color);
     border-radius: 20px;
     padding: 22px;
+    margin-bottom: 16px;
 }
 
-.hero h1, .card h3, .section-title {
-    color: #202044;
+.hero h1, .card h3 {
+    color: var(--text-color);
+    font-weight: 800;
 }
 
 .card p {
-    color: #6B7280;
+    color: var(--text-color);
+    opacity: 0.8;
 }
 
 /* Sidebar */
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg,#101044,#17175B);
+    background: var(--secondary-background-color);
 }
 
 section[data-testid="stSidebar"] * {
-    color: white !important;
+    color: var(--text-color);
+}
+
+/* Input fields */
+.stTextInput input,
+.stTextArea textarea,
+.stNumberInput input {
+    background: var(--secondary-background-color);
+    color: var(--text-color);
+    border: 1px solid var(--primary-color);
+}
+
+/* Select boxes */
+[data-baseweb="select"] > div {
+    background: var(--secondary-background-color);
+    color: var(--text-color);
 }
 
 /* Buttons */
 div.stButton > button {
-    border: 0;
-    border-radius: 13px;
-    background: linear-gradient(90deg,#6D5DFB,#5145CD);
+    background: var(--primary-color);
     color: white;
+    border: none;
+    border-radius: 13px;
     font-weight: 700;
     min-height: 42px;
 }
 
-/* Dark Mode */
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) {
-    background: #0B1020;
+div.stButton > button:hover {
+    filter: brightness(1.1);
+    color: white;
 }
 
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .hero,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .card {
-    background: #151C32;
-    border-color: #293653;
-}
-
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .hero h1,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .card h3,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .section-title {
-    color: #E8EAF6;
-}
-
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) .card p {
-    color: #B8C0D9;
-}
-/* Dark Mode - Readable Text */
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) p,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) label,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) span,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) li,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) h1,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) h2,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) h3,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) h4 {
-    color: #E8EAF6;
-}
-
-/* Input Fields */
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) input,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) textarea {
-    color: #FFFFFF;
-    background-color: #151C32;
-}
-
-/* Placeholder Text */
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) input::placeholder,
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) textarea::placeholder {
-    color: #AAB4CC;
-}
-
-/* Select Boxes */
-[data-testid="stAppViewContainer"]:has([data-theme="dark"]) [data-baseweb="select"] * {
-    color: #E8EAF6;
+/* Section titles */
+.section-title {
+    color: var(--text-color);
+    font-weight: 800;
+    margin-top: 24px;
 }
 </style>""", unsafe_allow_html=True)
-
 
 # ---------- Navigation ----------
 PAGES = [
