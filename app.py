@@ -132,7 +132,35 @@ div.stButton > button {
 [data-testid="stAppViewContainer"]:has([data-theme="dark"]) .card p {
     color: #B8C0D9;
 }
+/* Dark Mode - Readable Text */
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) p,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) label,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) span,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) li,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) h1,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) h2,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) h3,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) h4 {
+    color: #E8EAF6;
+}
 
+/* Input Fields */
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) input,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) textarea {
+    color: #FFFFFF;
+    background-color: #151C32;
+}
+
+/* Placeholder Text */
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) input::placeholder,
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) textarea::placeholder {
+    color: #AAB4CC;
+}
+
+/* Select Boxes */
+[data-testid="stAppViewContainer"]:has([data-theme="dark"]) [data-baseweb="select"] * {
+    color: #E8EAF6;
+}
 </style>""", unsafe_allow_html=True)
 
 
