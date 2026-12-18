@@ -112,9 +112,25 @@ html, body, [class*="css"] {
     opacity: 0.8;
 }
 
-/* Sidebar */
+/* Sidebar Background Fix */
 section[data-testid="stSidebar"] {
-    background: var(--secondary-background-color);
+background-color: var(--secondary-background-color) !important;
+opacity: 1 !important;
+}
+
+section[data-testid="stSidebar"] > div {
+background-color: var(--secondary-background-color) !important;
+opacity: 1 !important;
+}
+
+[data-testid="stSidebarContent"],
+[data-testid="stSidebarUserContent"] {
+background-color: var(--secondary-background-color) !important;
+opacity: 1 !important;
+}
+
+section[data-testid="stSidebar"] * {
+color: var(--text-color);
 }
 
 section[data-testid="stSidebar"] * {
