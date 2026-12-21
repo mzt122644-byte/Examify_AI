@@ -290,6 +290,9 @@ with st.sidebar:
             st.session_state.user = None
             st.session_state.access_token = None
             st.session_state.refresh_token = None
+            cookies["access_token"] = ""
+            cookies["refresh_token"] = ""
+            cookies.save()
             st.session_state.profile_loaded_for = None
             st.rerun()
 
