@@ -23,7 +23,12 @@ supabase = create_client(
 )
 
 
+saved_access_token = cookies.get("access_token")
+saved_refresh_token = cookies.get("refresh_token")
 
+if saved_access_token and saved_refresh_token:
+    st.session_state.access_token = saved_access_token
+    st.session_state.refresh_token = saved_refresh_token
 # ---------- Supabase Authentication ----------
 if "user" not in st.session_state:
     st.session_state.user = None
