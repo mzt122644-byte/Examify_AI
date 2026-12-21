@@ -573,6 +573,30 @@ if page == "Home":
             "Complete a quiz to see your performance chart.",
             "أكمل اختباراً لرؤية الرسم البياني لأدائك."
         ))
+            # Student Level
+    st.markdown(
+        f"<h3 class='section-title'>{t('🏆 Your Learning Level', '🏆 مستواك التعليمي')}</h3>",
+        unsafe_allow_html=True,
+    )
+
+    if average >= 90:
+        level = t("Expert 🏆", "محترف 🏆")
+    elif average >= 75:
+        level = t("Advanced 🚀", "متقدم 🚀")
+    elif average >= 50:
+        level = t("Intermediate ⭐", "متوسط ⭐")
+    else:
+        level = t("Beginner 🌱", "مبتدئ 🌱")
+
+    st.subheader(level)
+    st.progress(average / 100)
+
+    st.caption(
+        t(
+            f"Your current progress: {average}%",
+            f"تقدمك الحالي: {average}%"
+        )
+    )
     # Create quiz cards
     st.markdown(
         f"<h3 class='section-title'>{t('Create a New Quiz', 'أنشئ اختباراً جديداً')}</h3>",
