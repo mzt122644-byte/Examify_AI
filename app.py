@@ -8,6 +8,7 @@ from google import genai
 from google.genai import types
 from pypdf import PdfReader
 from supabase import create_client
+from streamlit_cookies_manager import EncryptedCookieManager
 supabase = create_client(
     st.secrets["SUPABASE_URL"],
     st.secrets["SUPABASE_KEY"]
