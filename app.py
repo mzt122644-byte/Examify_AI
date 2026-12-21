@@ -597,6 +597,33 @@ if page == "Home":
             f"تقدمك الحالي: {average}%"
         )
     )
+# Achievements & Badges
+    st.markdown(
+        f"<h3 class='section-title'>{t('🏆 Achievements & Badges', '🏆 الإنجازات والشارات')}</h3>",
+        unsafe_allow_html=True,
+    )
+
+    quiz_total = len(st.session_state.history)
+
+    badge1, badge2, badge3 = st.columns(3)
+
+    with badge1:
+        if quiz_total >= 1:
+            st.success("🥉 First Quiz\n\n" + t("Unlocked", "تم فتحها"))
+        else:
+            st.info("🥉 First Quiz\n\n" + t("Locked", "مغلقة"))
+
+    with badge2:
+        if quiz_total >= 10:
+            st.success("🥈 Quiz Master\n\n" + t("Unlocked", "تم فتحها"))
+        else:
+            st.info("🥈 Quiz Master\n\n" + t("Locked", "مغلقة"))
+
+    with badge3:
+        if best >= 90:
+            st.success("🥇 Excellent Score\n\n" + t("Unlocked", "تم فتحها"))
+        else:
+            st.info("🥇 Excellent Score\n\n" + t("Locked", "مغلقة"))
     # Create quiz cards
     st.markdown(
         f"<h3 class='section-title'>{t('Create a New Quiz', 'أنشئ اختباراً جديداً')}</h3>",
