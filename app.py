@@ -112,30 +112,23 @@ html, body, [class*="css"] {
     opacity: 0.8;
 }
 
-/* Sidebar Background Fix */
+/* Solid Sidebar Background */
 section[data-testid="stSidebar"] {
-background-color: var(--secondary-background-color) !important;
-opacity: 1 !important;
+    background: #101044 !important;
+    opacity: 1 !important;
 }
 
-section[data-testid="stSidebar"] > div {
-background-color: var(--secondary-background-color) !important;
-opacity: 1 !important;
-}
-
-[data-testid="stSidebarContent"],
-[data-testid="stSidebarUserContent"] {
-background-color: var(--secondary-background-color) !important;
-opacity: 1 !important;
+section[data-testid="stSidebar"] > div,
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"],
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+    background: #101044 !important;
+    opacity: 1 !important;
 }
 
 section[data-testid="stSidebar"] * {
-color: var(--text-color);
+    color: #FFFFFF !important;
 }
 
-section[data-testid="stSidebar"] * {
-    color: var(--text-color);
-}
 
 /* Input fields */
 .stTextInput input,
