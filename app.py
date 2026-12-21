@@ -266,9 +266,6 @@ with st.sidebar:
                         st.session_state.user = result.user
                         st.session_state.access_token = result.session.access_token
                         st.session_state.refresh_token = result.session.refresh_token
-                        cookies["access_token"] = result.session.access_token
-cookies["refresh_token"] = result.session.refresh_token
-cookies.save()
                         st.rerun()
                     else:
                         st.info(t(
