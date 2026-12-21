@@ -9,6 +9,7 @@ from google.genai import types
 from pypdf import PdfReader
 from supabase import create_client
 from streamlit_cookies_manager import EncryptedCookieManager
+st.set_page_config(page_title="Examify AI", page_icon="🎓", layout="wide")
 cookies = EncryptedCookieManager(
     prefix="examify-ai/",
     password=st.secrets["COOKIES_PASSWORD"]
@@ -21,7 +22,7 @@ supabase = create_client(
     st.secrets["SUPABASE_KEY"]
 )
 
-st.set_page_config(page_title="Examify AI", page_icon="🎓", layout="wide")
+
 
 # ---------- Supabase Authentication ----------
 if "user" not in st.session_state:
