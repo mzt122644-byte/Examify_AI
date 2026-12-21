@@ -573,7 +573,7 @@ if page == "Home":
             "Complete a quiz to see your performance chart.",
             "أكمل اختباراً لرؤية الرسم البياني لأدائك."
         ))
-            # Student Level
+    # Student Level
     st.markdown(
         f"<h3 class='section-title'>{t('🏆 Your Learning Level', '🏆 مستواك التعليمي')}</h3>",
         unsafe_allow_html=True,
