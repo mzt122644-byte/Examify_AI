@@ -554,7 +554,25 @@ if page == "Home":
         f"{best}%" if scores else "—",
         "🏆"
     )
+    # Performance Chart
+    st.markdown(
+        f"<h3 class='section-title'>{t('📈 Performance Progress', '📈 تطور الأداء')}</h3>",
+        unsafe_allow_html=True,
+    )
 
+    if scores:
+        chart_scores = list(reversed(scores))
+
+        st.line_chart(
+            {"Score (%)": chart_scores},
+            y="Score (%)",
+            use_container_width=True
+        )
+    else:
+        st.info(t(
+            "Complete a quiz to see your performance chart.",
+            "أكمل اختباراً لرؤية الرسم البياني لأدائك."
+        ))
     # Create quiz cards
     st.markdown(
         f"<h3 class='section-title'>{t('Create a New Quiz', 'أنشئ اختباراً جديداً')}</h3>",
