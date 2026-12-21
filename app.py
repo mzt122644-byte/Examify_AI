@@ -597,7 +597,7 @@ if page == "Home":
             f"تقدمك الحالي: {average}%"
         )
     )
-   # Achievements & Badges
+    # Achievements & Badges
     st.markdown(
         f"<h3 class='section-title'>{t('🏆 Achievements & Badges', '🏆 الإنجازات والشارات')}</h3>",
         unsafe_allow_html=True,
